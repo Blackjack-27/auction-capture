@@ -1,3 +1,59 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AuctionCapture Camera Lab</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#242424;font:17px -apple-system,BlinkMacSystemFont,Arial,sans-serif}header{text-align:center;background:#367b36;color:#f4e3a1;padding:20px}h1{margin:0;font-size:32px}main{max-width:720px;margin:auto;padding:14px}button{font:inherit;font-weight:bold;border:0;border-radius:12px;padding:17px;background:#367b36;color:white;cursor:pointer}button:disabled{opacity:.4}video{width:100%;max-height:55dvh;object-fit:contain;background:#222;border-radius:12px;display:block;margin:12px 0}#capture{background:#242424;width:100%;font-size:25px;padding:23px}#status{background:#f4e3a1;padding:14px;border-radius:12px;overflow-wrap:anywhere}#gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}figure{margin:0;background:white;padding:5px;border-radius:8px}figure img{width:100%;height:110px;object-fit:contain}figcaption{font-size:12px}figure button{font-size:12px;padding:8px;background:#555;width:100%}footer{text-align:center;padding:20px;color:#666;font-size:13px}.controls{display:flex;gap:8px;flex-wrap:wrap}</style></head><body><header><h1>AuctionCapture</h1><p>Camera Lab v0.3</p></header><main><div class="controls"><button id="start">START CAMERA</button><button id="stop" disabled>STOP CAMERA</button></div><video id="video" autoplay playsinline muted></video><button id="capture" disabled>CAPTURE</button><p id="status" role="status">Ready. Photos stay on this page only.</p><h3 id="count">0 photographs</h3><div id="gallery"></div></main><footer>Photograph. Speak. Pack. Repeat.</footer><script>
-const $=id=>document.getElementById(id);const video=$('video');let stream=null,photos=0,serial=0,busy=false;const status=s=>$('status').textContent=s;const count=()=>$('count').textContent=photos+' photographs';function stop(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$('capture').disabled=true;$('start').disabled=false;$('stop').disabled=true;status('Camera stopped.');}function resolution(){return video.videoWidth+' × '+video.videoHeight;} $('start').onclick=async()=>{$('start').disabled=true;try{if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw Error('Secure camera access unavailable');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:4032},height:{ideal:3024}}});video.srcObject=stream;await video.play();$('stop').disabled=false;$('capture').disabled=false;status('Camera ready. Live resolution: '+resolution());}catch(e){stop();status('CAMERA ERROR: '+e.name+' — '+e.message);}};$('stop').onclick=stop;video.addEventListener('resize',()=>{if(stream)status('Live resolution: '+resolution());});$('capture').onclick=()=>{if(!stream||!video.videoWidth||busy)return;busy=true;const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;c.getContext('2d').drawImage(video,0,0,c.width,c.height);c.toBlob(blob=>{busy=false;if(!blob){status('Capture failed. Try again.');return;}const url=URL.createObjectURL(blob),f=document.createElement('figure'),img=document.createElement('img'),label=document.createElement('figcaption'),del=document.createElement('button');img.src=url;img.alt='Captured photograph';label.textContent='#'+(++serial)+' · '+c.width+' × '+c.height+' · '+Math.round(blob.size/1024)+' KB';del.textContent='Delete';del.onclick=()=>{URL.revokeObjectURL(url);f.remove();photos--;count();};f.append(img,label,del);$('gallery').prepend(f);photos++;count();status('Captured '+c.width+' × '+c.height+'. Ready for next shot.');},'image/jpeg',0.95);};window.addEventListener('pagehide',stop);
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AuctionCapture Camera Lab</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#242424;font:17px -apple-system,BlinkMacSystemFont,Arial,sans-serif}header{text-align:center;background:#367b36;color:#f4e3a1;padding:20px}h1{margin:0;font-size:32px}main{max-width:720px;margin:auto;padding:14px}button{font:inherit;font-weight:bold;border:0;border-radius:12px;padding:17px;background:#367b36;color:white;cursor:pointer}button:disabled{opacity:.4}video{width:100%;max-height:55dvh;object-fit:contain;background:#222;border-radius:12px;display:block;margin:0}
+.viewfinder{position:relative;margin:12px 0;border-radius:12px;overflow:hidden;background:#222}
+#shutterFlash{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#shutterFlash.fired{animation:shutter 140ms ease-out}
+@keyframes shutter{0%{opacity:.78}100%{opacity:0}}
+#captureMark{position:absolute;right:12px;top:12px;border-radius:50%;background:#367b36;color:white;font-size:24px;line-height:40px;text-align:center;width:40px;height:40px;opacity:0;pointer-events:none;box-shadow:0 2px 8px #0005}
+#captureMark.visible{opacity:1}
+#sound{background:#fff;color:#244f24;border:1px solid #a4b7a4;padding:12px;font-size:15px}
+@media(prefers-reduced-motion:reduce){#shutterFlash.fired{animation:none}}#capture{background:#242424;width:100%;font-size:25px;padding:23px}#status{background:#f4e3a1;padding:14px;border-radius:12px;overflow-wrap:anywhere}#gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}figure{margin:0;background:white;padding:5px;border-radius:8px}figure img{width:100%;height:110px;object-fit:contain}figcaption{font-size:12px}figure button{font-size:12px;padding:8px;background:#555;width:100%}footer{text-align:center;padding:20px;color:#666;font-size:13px}.controls{display:flex;gap:8px;flex-wrap:wrap}</style></head><body><header><h1>AuctionCapture</h1><p>Camera Lab v0.3.1</p></header><main><div class="controls"><button id="start">START CAMERA</button><button id="stop" disabled>STOP CAMERA</button></div><div class="viewfinder"><video id="video" autoplay playsinline muted></video><div id="shutterFlash" aria-hidden="true"></div><div id="captureMark" aria-hidden="true">✓</div></div><button id="capture" disabled>CAPTURE</button><div style="margin-top:10px"><button id="sound" type="button" aria-pressed="true">🔊 Shutter sound: ON</button></div><p id="status" role="status">Ready. Photos stay on this page only.</p><h3 id="count">0 photographs</h3><div id="gallery"></div></main><footer>Photograph. Speak. Pack. Repeat.</footer><script>
+const $=id=>document.getElementById(id);
+let soundEnabled=true,audioContext=null,clickBuffer=null,markTimer=null;
+function armAudio(){
+  if(!soundEnabled)return;
+  try{
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(!Audio)return;
+    if(!audioContext||audioContext.state==='closed'){
+      audioContext=new Audio();
+      const rate=audioContext.sampleRate;
+      clickBuffer=audioContext.createBuffer(1,Math.ceil(rate*.105),rate);
+      const samples=clickBuffer.getChannelData(0);
+      for(let i=0;i<samples.length;i++){
+        const t=i/rate;
+        const pulse=(start,decay)=>t>=start?Math.exp(-(t-start)/decay):0;
+        const noise=(Math.random()*2-1);
+        samples[i]=.42*noise*(pulse(0,.004)+.65*pulse(.042,.006))
+          +.15*Math.sin(2*Math.PI*780*t)*(pulse(0,.006)+.5*pulse(.042,.008));
+      }
+    }
+    if(audioContext.state!=='running')audioContext.resume().catch(()=>{});
+  }catch(e){/* Audio failure must never block capture. */}
+}
+function playClick(){
+  if(!soundEnabled||!audioContext||!clickBuffer||audioContext.state!=='running')return;
+  try{
+    const source=audioContext.createBufferSource();
+    source.buffer=clickBuffer;
+    source.connect(audioContext.destination);
+    source.start();
+  }catch(e){/* Visual feedback is available even without sound. */}
+}
+function captureFeedback(){
+  const flash=$('shutterFlash'),mark=$('captureMark');
+  flash.classList.remove('fired');
+  void flash.offsetWidth;
+  flash.classList.add('fired');
+  mark.classList.add('visible');
+  clearTimeout(markTimer);
+  markTimer=setTimeout(()=>mark.classList.remove('visible'),500);
+  playClick();
+}
+$('sound').onclick=()=>{
+  soundEnabled=!soundEnabled;
+  $('sound').textContent=soundEnabled?'🔊 Shutter sound: ON':'🔇 Shutter sound: OFF';
+  $('sound').setAttribute('aria-pressed',String(soundEnabled));
+  if(soundEnabled)armAudio();
+};
+const video=$('video');let stream=null,photos=0,serial=0,busy=false;const status=s=>$('status').textContent=s;const count=()=>$('count').textContent=photos+' photographs';function stop(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$('capture').disabled=true;$('start').disabled=false;$('stop').disabled=true;status('Camera stopped.');}function resolution(){return video.videoWidth+' × '+video.videoHeight;} $('start').onclick=async()=>{armAudio();$('start').disabled=true;try{if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw Error('Secure camera access unavailable');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:4032},height:{ideal:3024}}});video.srcObject=stream;await video.play();$('stop').disabled=false;$('capture').disabled=false;status('Camera ready. Live resolution: '+resolution());}catch(e){stop();status('CAMERA ERROR: '+e.name+' — '+e.message);}};$('stop').onclick=stop;video.addEventListener('resize',()=>{if(stream)status('Live resolution: '+resolution());});$('capture').onclick=()=>{if(!stream||!video.videoWidth||busy)return;armAudio();busy=true;try{const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;c.getContext('2d').drawImage(video,0,0,c.width,c.height);c.toBlob(blob=>{busy=false;if(!blob){status('Capture failed. Try again.');return;}const url=URL.createObjectURL(blob),f=document.createElement('figure'),img=document.createElement('img'),label=document.createElement('figcaption'),del=document.createElement('button');img.src=url;img.alt='Captured photograph';label.textContent='#'+(++serial)+' · '+c.width+' × '+c.height+' · '+Math.round(blob.size/1024)+' KB';del.textContent='Delete';del.onclick=()=>{URL.revokeObjectURL(url);f.remove();photos--;count();};f.append(img,label,del);$('gallery').prepend(f);photos++;count();captureFeedback();status('✓ Captured '+c.width+' × '+c.height+'. Ready for next shot.');},'image/jpeg',0.95);}catch(e){busy=false;status('Capture failed: '+e.message);}};window.addEventListener('pagehide',stop);
 </script></body></html>
