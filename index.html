@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AuctionCapture Camera Lab</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#242424;font:17px -apple-system,BlinkMacSystemFont,Arial,sans-serif}header{text-align:center;background:#367b36;color:#f4e3a1;padding:20px}h1{margin:0;font-size:32px}main{max-width:720px;margin:auto;padding:14px}button{font:inherit;font-weight:bold;border:0;border-radius:12px;padding:17px;background:#367b36;color:white;cursor:pointer}button:disabled{opacity:.4}video{width:100%;max-height:55dvh;object-fit:contain;background:#222;border-radius:12px;display:block;margin:0}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AuctionCapture v0.4</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#242424;font:17px -apple-system,BlinkMacSystemFont,Arial,sans-serif}header{text-align:center;background:#367b36;color:#f4e3a1;padding:20px}h1{margin:0;font-size:32px}main{max-width:720px;margin:auto;padding:14px}button{font:inherit;font-weight:bold;border:0;border-radius:12px;padding:17px;background:#367b36;color:white;cursor:pointer}button:disabled{opacity:.4}video{width:100%;max-height:55dvh;object-fit:contain;background:#222;border-radius:12px;display:block;margin:0}
 .viewfinder{position:relative;margin:12px 0;border-radius:12px;overflow:hidden;background:#222}
 #shutterFlash{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 #shutterFlash.fired{animation:shutter 140ms ease-out}
@@ -6,7 +6,34 @@
 #captureMark{position:absolute;right:12px;top:12px;border-radius:50%;background:#367b36;color:white;font-size:24px;line-height:40px;text-align:center;width:40px;height:40px;opacity:0;pointer-events:none;box-shadow:0 2px 8px #0005}
 #captureMark.visible{opacity:1}
 #sound{background:#fff;color:#244f24;border:1px solid #a4b7a4;padding:12px;font-size:15px}
-@media(prefers-reduced-motion:reduce){#shutterFlash.fired{animation:none}}#capture{background:#242424;width:100%;font-size:25px;padding:23px}#status{background:#f4e3a1;padding:14px;border-radius:12px;overflow-wrap:anywhere}#gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}figure{margin:0;background:white;padding:5px;border-radius:8px}figure img{width:100%;height:110px;object-fit:contain}figcaption{font-size:12px}figure button{font-size:12px;padding:8px;background:#555;width:100%}footer{text-align:center;padding:20px;color:#666;font-size:13px}.controls{display:flex;gap:8px;flex-wrap:wrap}</style></head><body><header><h1>AuctionCapture</h1><p>Camera Lab v0.3.1</p></header><main><div class="controls"><button id="start">START CAMERA</button><button id="stop" disabled>STOP CAMERA</button></div><div class="viewfinder"><video id="video" autoplay playsinline muted></video><div id="shutterFlash" aria-hidden="true"></div><div id="captureMark" aria-hidden="true">✓</div></div><button id="capture" disabled>CAPTURE</button><div style="margin-top:10px"><button id="sound" type="button" aria-pressed="true">🔊 Shutter sound: ON</button></div><p id="status" role="status">Ready. Photos stay on this page only.</p><h3 id="count">0 photographs</h3><div id="gallery"></div></main><footer>Photograph. Speak. Pack. Repeat.</footer><script>
+@media(prefers-reduced-motion:reduce){#shutterFlash.fired{animation:none}}#capture{background:#242424;width:100%;font-size:25px;padding:23px}#status{background:#f4e3a1;padding:14px;border-radius:12px;overflow-wrap:anywhere}#gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}figure{margin:0;background:white;padding:5px;border-radius:8px}figure img{width:100%;height:110px;object-fit:contain}figcaption{font-size:12px}figure button{font-size:12px;padding:8px;background:#555;width:100%}footer{text-align:center;padding:20px;color:#666;font-size:13px}.controls{display:flex;gap:8px;flex-wrap:wrap}
+#connection{background:white;padding:12px;border:1px solid #c5cec1;border-radius:12px;margin-bottom:12px}
+#connection summary{font-weight:bold;cursor:pointer}
+.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}
+.field label{font-size:14px;font-weight:bold}
+.field input{font:inherit;width:100%;padding:11px;border:1px solid #a4b7a4;border-radius:8px;background:white;color:#242424}
+#lot{font-size:22px;font-weight:bold}
+#connectionState,#uploadState{font-size:14px;overflow-wrap:anywhere}
+#copyHint{font-size:13px;color:#555;margin:5px 0}
+#uploadState{background:white;border-radius:12px;padding:12px}
+.uploadLabel{font-size:13px;display:block;font-weight:bold;padding:6px 2px;overflow-wrap:anywhere}
+.uploadLabel.saved{color:#276b2c}
+.uploadLabel.failed{color:#a52a24}
+.uploadLabel.pending{color:#735b13}
+figure button.retry{background:#a52a24}
+figure button[hidden]{display:none}
+</style></head><body><header><h1>AuctionCapture</h1><p>Live Capture v0.4</p></header><main>
+<details id="connection" open>
+  <summary>Google Drive connection</summary>
+  <div class="field"><label for="uploadKey">Private upload key</label>
+    <input id="uploadKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste your UPLOAD_KEY">
+  </div>
+  <p id="copyHint">The key stays in this page's memory and is sent only to your upload server. Enter it again after reloading.</p>
+  <button id="connect">CONNECT TO DRIVE</button>
+  <p id="connectionState" role="status">Not connected</p>
+</details>
+<div class="field"><label for="lot">Current lot number</label><input id="lot" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{1,6}" value="999" autocomplete="off"></div>
+<div class="controls"><button id="start">START CAMERA</button><button id="stop" disabled>STOP CAMERA</button></div><div class="viewfinder"><video id="video" autoplay playsinline muted></video><div id="shutterFlash" aria-hidden="true"></div><div id="captureMark" aria-hidden="true">✓</div></div><button id="capture" disabled>CAPTURE</button><div style="margin-top:10px"><button id="sound" type="button" aria-pressed="true">🔊 Shutter sound: ON</button></div><p id="status" role="status">Connect to Google Drive and start the camera.</p><p id="uploadState" role="status">0 saved · 0 pending · 0 unconfirmed</p><h3 id="count">0 photographs</h3><div id="gallery"></div></main><footer>Photograph. Speak. Pack. Repeat.</footer><script>
 const $=id=>document.getElementById(id);
 let soundEnabled=true,audioContext=null,clickBuffer=null,markTimer=null;
 function armAudio(){
@@ -55,5 +82,157 @@ $('sound').onclick=()=>{
   $('sound').setAttribute('aria-pressed',String(soundEnabled));
   if(soundEnabled)armAudio();
 };
-const video=$('video');let stream=null,photos=0,serial=0,busy=false;const status=s=>$('status').textContent=s;const count=()=>$('count').textContent=photos+' photographs';function stop(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$('capture').disabled=true;$('start').disabled=false;$('stop').disabled=true;status('Camera stopped.');}function resolution(){return video.videoWidth+' × '+video.videoHeight;} $('start').onclick=async()=>{armAudio();$('start').disabled=true;try{if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw Error('Secure camera access unavailable');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:4032},height:{ideal:3024}}});video.srcObject=stream;await video.play();$('stop').disabled=false;$('capture').disabled=false;status('Camera ready. Live resolution: '+resolution());}catch(e){stop();status('CAMERA ERROR: '+e.name+' — '+e.message);}};$('stop').onclick=stop;video.addEventListener('resize',()=>{if(stream)status('Live resolution: '+resolution());});$('capture').onclick=()=>{if(!stream||!video.videoWidth||busy)return;armAudio();busy=true;try{const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;c.getContext('2d').drawImage(video,0,0,c.width,c.height);c.toBlob(blob=>{busy=false;if(!blob){status('Capture failed. Try again.');return;}const url=URL.createObjectURL(blob),f=document.createElement('figure'),img=document.createElement('img'),label=document.createElement('figcaption'),del=document.createElement('button');img.src=url;img.alt='Captured photograph';label.textContent='#'+(++serial)+' · '+c.width+' × '+c.height+' · '+Math.round(blob.size/1024)+' KB';del.textContent='Delete';del.onclick=()=>{URL.revokeObjectURL(url);f.remove();photos--;count();};f.append(img,label,del);$('gallery').prepend(f);photos++;count();captureFeedback();status('✓ Captured '+c.width+' × '+c.height+'. Ready for next shot.');},'image/jpeg',0.95);}catch(e){busy=false;status('Capture failed: '+e.message);}};window.addEventListener('pagehide',stop);
+const ENDPOINT='https://script.google.com/macros/s/AKfycby5Q2uPe7nAU_K3Np5tJG-2lzgeledn5_XyCcas6XGaPzlDBv_IUs9HLTxgJA9Ps9BRHg/exec';
+const video=$('video');
+let stream=null, photos=0, serial=0, busy=false;
+let uploadKey='', connected=false, sending=false, connecting=false;
+const entries=[];
+const status=s=>$('status').textContent=s;
+const count=()=>$('count').textContent=photos+' photographs';
+function validLot(){return /^[0-9]{1,6}$/.test($('lot').value.trim());}
+function updateCapture(){
+  $('capture').disabled=!stream||!connected||!validLot()||busy;
+}
+function updateUploads(){
+  const saved=entries.filter(e=>e.state==='saved').length;
+  const pending=entries.filter(e=>e.state==='pending'||e.state==='sending').length;
+  const unconfirmed=entries.filter(e=>e.state==='failed').length;
+  $('uploadState').textContent=saved+' saved · '+pending+' pending · '+unconfirmed+' unconfirmed';
+}
+async function request(payload){
+  // A simple text/plain POST avoids an unnecessary CORS preflight.
+  // Never treat an opaque or unreadable response as a successful upload.
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),90000);
+  try{
+  const response=await fetch(ENDPOINT,{
+    method:'POST',mode:'cors',credentials:'omit',redirect:'follow',
+    headers:{'Content-Type':'text/plain;charset=UTF-8'},
+    body:JSON.stringify(payload),signal:controller.signal
+  });
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const result=await response.json();
+  if(result.success!==true)throw Error(result.error||'Server rejected request');
+  return result;
+  }finally{clearTimeout(timer);}
+}
+$('connect').onclick=async()=>{
+  const key=$('uploadKey').value.trim();
+  if(!key){$('connectionState').textContent='Enter your private upload key.';return;}
+  if(connecting||sending||entries.some(e=>e.state==='pending'))return;
+  connecting=true;connected=false;updateCapture();
+  $('connect').disabled=true;
+  $('connectionState').textContent='Connecting…';
+  try{
+    await request({action:'ping',key});
+    uploadKey=key;connected=true;
+    $('connectionState').textContent='✓ Drive connection verified';
+    $('uploadKey').value='';
+    $('connection').open=false;
+    $('connection').querySelector('summary').textContent='✓ Google Drive connected';
+    status('Google Drive connected. Ready for capture.');
+  }catch(e){
+    $('connectionState').textContent='Connection not verified: '+e.message;
+    $('connection').querySelector('summary').textContent='Google Drive connection';
+  }finally{
+    connecting=false;$('connect').disabled=false;updateCapture();
+  }
+};
+$('lot').addEventListener('input',updateCapture);
+function stop(){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=null;video.srcObject=null;
+  $('start').disabled=false;$('stop').disabled=true;
+  updateCapture();status('Camera stopped.');
+}
+function resolution(){return video.videoWidth+' × '+video.videoHeight;}
+$('start').onclick=async()=>{
+  armAudio();$('start').disabled=true;
+  try{
+    if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)
+      throw Error('Secure camera access unavailable');
+    stream=await navigator.mediaDevices.getUserMedia({
+      audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:4032},height:{ideal:3024}}
+    });
+    video.srcObject=stream;await video.play();
+    $('stop').disabled=false;updateCapture();
+    status('Camera ready. Live resolution: '+resolution());
+  }catch(e){stop();status('CAMERA ERROR: '+e.name+' — '+e.message);}
+};
+$('stop').onclick=stop;
+video.addEventListener('resize',()=>{if(stream)status('Live resolution: '+resolution());});
+function asDataURL(blob){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(Error('Photo could not be read'));
+    reader.readAsDataURL(blob);
+  });
+}
+function markEntry(e,state,detail){
+  e.state=state;e.uploadLabel.className='uploadLabel '+(state==='sending'?'pending':state);
+  e.uploadLabel.textContent=detail;e.retry.hidden=state!=='failed';
+  updateUploads();
+}
+async function drainQueue(){
+  if(sending)return;
+  sending=true;
+  $('connect').disabled=true;
+  try{
+    for(;;){
+      const e=entries.find(item=>item.state==='pending');
+      if(!e)break;
+      markEntry(e,'sending','Uploading…');
+      try{
+        const result=await request({action:'upload',key:e.key,lot:e.lot,
+          photoId:e.photoId,data:await asDataURL(e.blob)});
+        markEntry(e,'saved','✓ Saved to Drive: '+result.fileName);
+        e.key='';
+      }catch(error){
+        markEntry(e,'failed','Not confirmed: '+error.message+'. Check Drive or retry.');
+      }
+    }
+  }finally{
+    sending=false;$('connect').disabled=false;updateUploads();
+  }
+}
+$('capture').onclick=()=>{
+  if(!stream||!video.videoWidth||busy||!connected||!validLot())return;
+  armAudio();
+  const lot=$('lot').value.trim(), key=uploadKey;
+  busy=true;updateCapture();
+  try{
+    const c=document.createElement('canvas');
+    c.width=video.videoWidth;c.height=video.videoHeight;
+    c.getContext('2d').drawImage(video,0,0,c.width,c.height);
+    c.toBlob(blob=>{
+      busy=false;updateCapture();
+      if(!blob){status('Capture failed. Try again.');return;}
+      const url=URL.createObjectURL(blob);
+      const f=document.createElement('figure'),img=document.createElement('img');
+      const label=document.createElement('figcaption'),uploadLabel=document.createElement('span');
+      const retry=document.createElement('button');
+      img.src=url;img.alt='Captured photograph';
+      label.textContent='#'+(++serial)+' · Lot '+lot+' · '+c.width+' × '+c.height+' · '+Math.round(blob.size/1024)+' KB';
+      retry.textContent='Retry upload';retry.className='retry';retry.hidden=true;
+      const e={blob,lot,key,photoId:crypto.randomUUID(),state:'pending',uploadLabel,retry};
+      retry.onclick=()=>{
+        if(e.state!=='failed')return;
+        markEntry(e,'pending','Waiting to retry…');
+        drainQueue();
+      };
+      f.append(img,label,uploadLabel,retry);
+      $('gallery').prepend(f);
+      entries.push(e);photos++;count();
+      markEntry(e,'pending','Waiting to upload…');
+      captureFeedback();
+      status('✓ Captured '+c.width+' × '+c.height+'. Ready for next shot.');
+      drainQueue();
+    },'image/jpeg',0.95);
+  }catch(e){busy=false;updateCapture();status('Capture failed: '+e.message);}
+};
+window.addEventListener('beforeunload',event=>{
+  if(entries.some(e=>e.state!=='saved')){event.preventDefault();event.returnValue='';}
+});
+window.addEventListener('pagehide',stop);
 </script></body></html>
